@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using WebService.Model;
+using WebService.Domain.Models;
 
-namespace WebService.Database;
+namespace WebService.Infrastructure.Data;
 
 public class ProductConfiguration : IEntityTypeConfiguration<Product>
 {

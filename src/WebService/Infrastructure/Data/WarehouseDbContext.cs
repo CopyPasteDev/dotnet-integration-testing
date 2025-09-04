@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using WebService.Model;
+using WebService.Domain.Models;
 
-namespace WebService.Database;
+namespace WebService.Infrastructure.Data;
 
 public class WarehouseDbContext(DbContextOptions<WarehouseDbContext> options)
     : DbContext(options)

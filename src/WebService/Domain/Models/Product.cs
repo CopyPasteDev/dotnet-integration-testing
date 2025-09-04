@@ -1,4 +1,4 @@
-namespace WebService.Model;
+namespace WebService.Domain.Models;
 
 public class Product
 {

@@ -1,9 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿#nullable disable
+
+using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
-#nullable disable
-
-namespace WebService.Database.Migrations
+namespace WebService.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class AddProduct : Migration

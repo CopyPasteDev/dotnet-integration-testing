@@ -1,78 +1,41 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using WebService.Database;
-using WebService.Model;
+using WebService.Domain.Models;
+using WebService.Domain.Requests;
+using WebService.Services;
 
 namespace WebService.Controllers;
 
 [ApiController]
 [Route("/api/products")]
-public class ProductController(WarehouseDbContext dbContext) : ControllerBase
+public class ProductController(IProductService productService) : ControllerBase
 {
+    private readonly IProductService _productService = productService;
+
     [HttpGet]
-    public async Task<ActionResult<List<Product>>> ListProducts()
+    public async Task<ActionResult<IReadOnlyCollection<Product>>> ListProducts(CancellationToken cancellationToken)
     {
-        return await dbContext.Products.ToListAsync();
+        var products = await _productService.GetListProducts(cancellationToken);
+        return Ok(products);
     }
 
     [HttpPost]
-    public async Task<ActionResult> AddProduct(
-        [FromBody] ProductParams productParams
-    )
+    public async Task<ActionResult> AddProduct([FromBody] ProductRequest productRequest, CancellationToken cancellationToken)
     {
-        Product product = new()
-        {
-            Code = productParams.Code,
-            Description = productParams.Description,
-            Price = productParams.Price,
-            StockQuantity = productParams.StockQuantity
-        };
-        dbContext.Products.Add(product);
-        await dbContext.SaveChangesAsync();
-
-        return Ok(new { product.Id });
+        var productId = await _productService.AddProduct(productRequest, cancellationToken);
+        return Ok(new { productId });
     }
 
     [HttpPut("{productId:int}")]
-    public async Task<ActionResult> UpdateProduct(
-        [FromRoute] int productId,
-        [FromBody] ProductParams productParams
-    )
+    public async Task<ActionResult> UpdateProduct([FromRoute] int productId, [FromBody] ProductRequest productRequest, CancellationToken cancellationToken)
     {
-        Product? product = await dbContext.Products.FindAsync(productId);
-        if (product == null)
-        {
-            return NotFound();
-        }
-
-        product.Code = productParams.Code;
-        product.Description = productParams.Description;
-        product.Price = productParams.Price;
-        product.StockQuantity = productParams.StockQuantity;
-        dbContext.Products.Update(product);
-        await dbContext.SaveChangesAsync();
-
+        await _productService.UpdateProduct(productId, productRequest, cancellationToken);
         return NoContent();
     }
 
     [HttpDelete("{productId:int}")]
-    public async Task<ActionResult> DeleteProduct([FromRoute] int productId)
+    public async Task<ActionResult> DeleteProduct([FromRoute] int productId, CancellationToken cancellationToken)
     {
-        Product? product = await dbContext.Products.FindAsync(productId);
-        if (product != null)
-        {
-            dbContext.Products.Remove(product);
-            await dbContext.SaveChangesAsync();
-        }
-
+        await _productService.DeleteProduct(productId, cancellationToken);
         return NoContent();
     }
-
-    public record ProductParams(
-        [Required] string Code,
-        [Required] string Description,
-        [Required] [Range(0.01, 1e10)] decimal Price,
-        [Range(1, uint.MaxValue)] uint StockQuantity
-    );
 }
